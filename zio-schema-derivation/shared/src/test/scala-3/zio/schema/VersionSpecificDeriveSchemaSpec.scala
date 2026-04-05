@@ -86,6 +86,9 @@ trait VersionSpecificDeriveSchemaSpec extends ZIOSpecDefault {
       )
   }
 
+  type OpaqueTypeAlias = test.SomeOpaqueType
+  case class CaseClassWithOpaqueType(notIt: String, it: OpaqueTypeAlias, alsoNotIt: Int)
+
   def versionSpecificSuite = Spec.labeled(
     "Scala 3 specific tests",
     suite("Derivation")(
@@ -165,6 +168,11 @@ trait VersionSpecificDeriveSchemaSpec extends ZIOSpecDefault {
 
       test("correctly derives 23+ field case class with overloaded apply (#859)") {
         val schema = DeriveSchema.gen[CaseClass23WithOverloadedApply]
+        assertTrue(schema.isInstanceOf[Schema[_]])
+      }
+
+      test("correctly derives case class containing opaque type") {
+        val schema = DeriveSchema.gen[CaseClassWithOpaqueType]
         assertTrue(schema.isInstanceOf[Schema[_]])
       }
     )
